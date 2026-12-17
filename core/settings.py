@@ -37,20 +37,13 @@ DEBUG = env.bool("DEBUG", default=False)
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS",default=[])
 
-CSRF_TRUSTED_ORIGINS = env.list(
-    "CSRF_TRUSTED_ORIGINS",
-    default=[],
-)
-# PythonAnywhere entrega HTTPS mediante su proxy inverso.
+
+# Render informa el protocolo HTTPS mediante su proxy inverso.
 SECURE_PROXY_SSL_HEADER = (
     "HTTP_X_FORWARDED_PROTO",
     "https",
 )
-# Cookies solo por HTTPS.
-SECURE_SSL_REDIRECT = env.bool(
-    "SECURE_SSL_REDIRECT",
-    default=True,
-)
+
 SESSION_COOKIE_SECURE = env.bool(
     "SESSION_COOKIE_SECURE",
     default=True,
@@ -98,14 +91,15 @@ TAILWIND_APP_NAME = "theme"
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'allauth.account.middleware.AccountMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'corsheaders.middleware.CorsMiddleware',
 ]
 
 ROOT_URLCONF = 'core.urls'
@@ -131,12 +125,19 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+DATABASE_URL = env("DATABASE_URL", default="")
+
+if DATABASE_URL:
+    DATABASES = {
+        "default": env.db("DATABASE_URL"),
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 
 # Password validation
@@ -177,9 +178,16 @@ STATIC_URL = 'static/'
 
 STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 
-STATICFILES_DIRS = [
-    os.path.join(BASE_DIR,"static")    
-]
+STATICFILES_DIRS = []
+
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")
@@ -205,11 +213,7 @@ CSRF_TRUSTED_ORIGINS = env.list(
 )
 
 
-# PythonAnywhere entrega HTTPS mediante su proxy inverso.
-SECURE_PROXY_SSL_HEADER = (
-    "HTTP_X_FORWARDED_PROTO",
-    "https",
-)
+
 
 # Cookies solo por HTTPS.
 SECURE_SSL_REDIRECT = env.bool(
@@ -217,21 +221,6 @@ SECURE_SSL_REDIRECT = env.bool(
     default=True,
 )
 
-SESSION_COOKIE_SECURE = env.bool(
-    "SESSION_COOKIE_SECURE",
-    default=True,
-)
-
-CSRF_COOKIE_SECURE = env.bool(
-    "CSRF_COOKIE_SECURE",
-    default=True,
-)
-
-# HSTS: inicialmente 1 hora para comprobar que todo funcione.
-SECURE_HSTS_SECONDS = env.int(
-    "SECURE_HSTS_SECONDS",
-    default=3600,
-)
 
 # Configuración CORS
 CORS_ALLOWED_ORIGINS = [
