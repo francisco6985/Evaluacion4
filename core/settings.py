@@ -84,6 +84,8 @@ TERCEROS_APP = [
     "crispy_tailwind",
     "allauth",
     "allauth.account",
+    "rest_framework",
+    "corsheaders",
 ]
 
 LOCAL_APP = ["productos",]
@@ -103,6 +105,7 @@ MIDDLEWARE = [
     'allauth.account.middleware.AccountMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
 ]
 
 ROOT_URLCONF = 'core.urls'
@@ -229,3 +232,18 @@ SECURE_HSTS_SECONDS = env.int(
     "SECURE_HSTS_SECONDS",
     default=3600,
 )
+
+# Configuración CORS
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5500",
+]
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+        "rest_framework.authentication.BasicAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+}
