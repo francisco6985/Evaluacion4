@@ -1,5 +1,7 @@
 ﻿name: CI - Evaluacion4
 
+SECURE_SSL_REDIRECT: "False"
+
 on:
   push:
     branches:
