@@ -23,6 +23,8 @@ urlpatterns = [
     ),
 
     path("", include("productos.urls")),
+path("api/", include("productos.api_urls")),
+path("api-auth/", include("rest_framework.urls")),
 ]
 
 if settings.DEBUG:
